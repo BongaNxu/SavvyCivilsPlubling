@@ -5,7 +5,7 @@ import { Dashboard } from './components/Dashboard';
 import { AssetList } from './components/AssetList';
 import { CheckInOut } from './components/CheckInOut';
 import { Reports } from './components/Reports';
-import { seedDemoData } from './lib/demoData';
+import { seedDemoData } from './lib/seedData';
 import { Wrench, ShieldCheck, Mail, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -100,8 +100,10 @@ const AuthenticatedApp: React.FC = () => {
   const { profile } = useAuth();
 
   useEffect(() => {
-    seedDemoData();
-  }, []);
+    if (profile) {
+      seedDemoData(profile.uid, profile.displayName || profile.email);
+    }
+  }, [profile]);
 
   return (
     <div className="min-h-screen bg-bg pl-[220px]">

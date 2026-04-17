@@ -1,65 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 0. Global Safety Net
+    // Allow public read/write for the demo since standard Firebase Auth was removed per request.
+    // In a production app, you should re-enable Firebase Auth and use secure rules.
     match /{document=**} {
-      allow read, write: if false;
-    }
-
-    // --- Helper Functions ---
-    function isSignedIn() { return request.auth != null; }
-    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
-    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "Admin"; }
-    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
-    function incoming() { return request.resource.data; }
-    function existing() { return resource.data; }
-
-    // --- User Profiles ---
-    match /users/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isOwner(userId) || isAdmin();
-      
-      function isValidUser(data) {
-        return data.keys().hasAll(['uid', 'email', 'role']) 
-               && data.role in ['Admin', 'Technician']
-               && data.email is string && data.email.size() < 256;
-      }
-    }
-
-    // --- Tools ---
-    match /tools/{toolId} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() && isValidTool(incoming());
-      allow update: if (isAdmin() || (isSignedIn() && isTechnicianStatusUpdate())) && isValidTool(incoming());
-      allow delete: if isAdmin();
-
-      function isValidTool(data) {
-        return data.keys().hasAll(['id', 'name', 'category', 'status'])
-               && data.id is string && data.id.size() <= 128
-               && data.name is string && data.name.size() <= 200
-               && data.category in ['Plumbing', 'Civils', 'Electrical', 'Mechanical', 'General']
-               && data.status in ['Available', 'In Use', 'Lost', 'Maintenance'];
-      }
-
-      function isTechnicianStatusUpdate() {
-        // Technicians can only update status, lastCheckedOutBy, lastCheckedOutAt, and location
-        return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastCheckedOutBy', 'lastCheckedOutAt', 'location']);
-      }
-    }
-
-    // --- Transactions ---
-    match /transactions/{transactionId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && isValidTransaction(incoming());
-      allow update, delete: if isAdmin();
-
-      function isValidTransaction(data) {
-        return data.keys().hasAll(['toolId', 'userId', 'type', 'timestamp'])
-               && data.toolId is string
-               && data.userId == request.auth.uid
-               && data.type in ['check-out', 'check-in']
-               && data.timestamp == request.time;
-      }
+      allow read, write: if true;
     }
   }
 }

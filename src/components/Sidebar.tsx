@@ -23,15 +23,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
       <div className="flex flex-col items-start gap-4 mb-8 px-2 tracking-tight">
         <div className="flex items-center justify-center p-1 bg-white/10 rounded-lg">
           <img 
-            src="https://savvyplumbing.co.za/wp-content/uploads/2025/04/Savvy-civels-logo-copy.webp" 
+            src="https://nebworksmedia.com/wp-content/uploads/2026/04/savvycivilspumbinglogoapp.png" 
             alt="Savvy Logo"
             className="w-full h-10 object-contain"
             referrerPolicy="no-referrer"
           />
         </div>
         <div className="flex flex-col">
-          <span className="font-black text-sm text-white leading-tight uppercase">Savvy Civils</span>
-          <span className="font-bold text-[10px] text-primary uppercase">& Plumbing</span>
+          <span className="font-black text-sm text-white leading-tight uppercase"></span>
+          <span className="font-bold text-[10px] text-primary uppercase"></span>
         </div>
       </div>
 

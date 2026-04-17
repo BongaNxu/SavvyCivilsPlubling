@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { collection, query, onSnapshot, where } from 'firebase/firestore';
+import { collection, query, onSnapshot, where, getDocs, writeBatch } from 'firebase/firestore';
 import { db, Tool, Transaction } from '../lib/firebase';
+import { useAuth } from '../lib/AuthContext';
+import { seedDemoData } from '../lib/seedData';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, LineChart, Line, Legend 
 } from 'recharts';
-import { Package, Lock, Unlock, AlertTriangle, TrendingUp } from 'lucide-react';
+import { Package, Lock, Unlock, AlertTriangle, TrendingUp, Sparkles, RefreshCcw } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 const COLORS = ['#de1f1f', '#22C55E', '#F59E0B', '#EF4444', '#8B5CF6'];
@@ -13,6 +15,49 @@ const COLORS = ['#de1f1f', '#22C55E', '#F59E0B', '#EF4444', '#8B5CF6'];
 export const Dashboard: React.FC = () => {
   const [tools, setTools] = useState<Tool[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isSeeding, setIsSeeding] = useState(false);
+  const { profile } = useAuth();
+
+  const handleSeedData = async () => {
+    if (!profile) return;
+    setIsSeeding(true);
+    try {
+      await seedDemoData(profile.uid, profile.displayName || profile.email);
+    } catch (err) {
+      console.error('Seeding failed:', err);
+    } finally {
+      setIsSeeding(false);
+    }
+  };
+
+  const clearData = async () => {
+    setIsSeeding(true);
+    try {
+      const toolsSnap = await getDocs(collection(db, 'tools'));
+      const transSnap = await getDocs(collection(db, 'transactions'));
+      
+      const batch = writeBatch(db);
+      let count = 0;
+      
+      toolsSnap.forEach(d => {
+        batch.delete(d.ref);
+        count++;
+      });
+      
+      transSnap.forEach(d => {
+        batch.delete(d.ref);
+        count++;
+      });
+      
+      if (count > 0) {
+        await batch.commit();
+      }
+    } catch (err) {
+      console.error('Clearing failed:', err);
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
   useEffect(() => {
     const unsubTools = onSnapshot(collection(db, 'tools'), (snap) => {
@@ -59,9 +104,31 @@ export const Dashboard: React.FC = () => {
           <h1 className="text-2xl font-bold text-secondary tracking-tight">System Overview</h1>
           <p className="text-slate-500 text-sm">Real-time asset tracking and inventory status</p>
         </div>
-        <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 border border-primary/20">
-          <TrendingUp className="w-3.5 h-3.5" />
-          Live Cloud Active
+        <div className="flex gap-2">
+          {tools.length === 0 && (
+             <button 
+              onClick={handleSeedData}
+              disabled={isSeeding}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 border border-emerald-500 shadow-sm transition-all active:scale-95 disabled:opacity-50"
+             >
+               <Sparkles className="w-3.5 h-3.5" />
+               {isSeeding ? 'Populating...' : 'Seed Demo Data'}
+             </button>
+          )}
+          {tools.length > 0 && (
+             <button 
+                onClick={clearData}
+                disabled={isSeeding}
+                className="bg-white hover:bg-slate-50 text-slate-400 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 border border-slate-200 shadow-sm transition-all active:scale-95 disabled:opacity-50"
+             >
+               <RefreshCcw className={cn("w-3.5 h-3.5", isSeeding && "animate-spin")} />
+               {isSeeding ? 'Clearing...' : 'Reset'}
+             </button>
+          )}
+          <div className="bg-primary/10 text-primary px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 border border-primary/20">
+            <TrendingUp className="w-3.5 h-3.5" />
+            Live Cloud Active
+          </div>
         </div>
       </header>
 
