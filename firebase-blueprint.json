@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "Tool": {
+      "title": "Tool",
+      "description": "An asset owned by the company.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique tool ID" },
+        "name": { "type": "string", "description": "Name of the tool" },
+        "category": { "type": "string", "enum": ["Plumbing", "Civils", "Electrical", "Mechanical", "General"] },
+        "status": { "type": "string", "enum": ["Available", "In Use", "Lost", "Maintenance"] },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "qrCodeData": { "type": "string" },
+        "lastCheckedOutBy": { "type": "string", "description": "User ID of the technician" },
+        "lastCheckedOutAt": { "type": "string", "format": "date-time" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        }
+      },
+      "required": ["id", "name", "category", "status"]
+    },
+    "User": {
+      "title": "User",
+      "description": "App user profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Technician"] }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A check-out or check-in event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "toolId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "type": { "type": "string", "enum": ["check-out", "check-in"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        }
+      },
+      "required": ["toolId", "userId", "type", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/tools/{toolId}": {
+      "schema": "Tool",
+      "description": "Global inventory of tools."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and roles."
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Historical log of tool movements."
+    }
+  }
+}

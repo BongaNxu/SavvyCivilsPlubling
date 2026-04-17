@@ -1,0 +1,6 @@
+{
+  "name": "Savvy Civils and Plumbing",
+  "description": "Enterprise Asset & Inventory Management System for Savvy Civils and Plumbing. Track tools, manage check-outs, and monitor inventory in real-time.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": []
+}

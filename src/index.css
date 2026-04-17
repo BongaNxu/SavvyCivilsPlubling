@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  
+  --color-primary: #de1f1f;
+  --color-secondary: #1E293B;
+  --color-bg: #F1F5F9;
+  
+  /* Map existing classes to the new theme for quick migration */
+  --color-blue-50: #fee2e2;
+  --color-blue-100: #fecaca;
+  --color-blue-400: #f87171;
+  --color-blue-500: #de1f1f;
+  --color-blue-600: #de1f1f;
+  --color-blue-700: #b91c1c;
+  
+  --color-slate-900: #1E293B;
+  --color-slate-800: #334155;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-slate-800 antialiased;
+    font-family: var(--font-sans);
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden;
+  }
+  
+  .stat-card {
+    @apply bg-white p-4 rounded-xl border border-slate-200 shadow-sm;
+  }
+}
