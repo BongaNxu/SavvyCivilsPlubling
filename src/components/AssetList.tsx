@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
 import { db, Tool } from '../lib/firebase';
 import { useAuth } from '../lib/AuthContext';
-import { Search, Plus, MoreVertical, Trash2, Edit3, Camera, MapPin, QrCode } from 'lucide-react';
+import { Search, Plus, MoreVertical, Trash2, Edit3, Camera, MapPin, QrCode, RefreshCw } from 'lucide-react';
 import { cn, generateId } from '../lib/utils';
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -153,6 +153,13 @@ export const AssetList: React.FC = () => {
 
               <div className="mt-auto pt-3 flex items-center justify-between border-t border-slate-50">
                 <div className="flex gap-1.5">
+                  <button 
+                    onClick={() => toggleStatus(tool)} 
+                    className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    title="Cycle Status"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                  </button>
                   <button onClick={() => startEditing(tool)} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors">
                     <Edit3 className="w-4 h-4" />
                   </button>
